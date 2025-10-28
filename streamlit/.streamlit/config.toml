@@ -1,0 +1,48 @@
+[global]
+# Show a warning when there is a missing file
+dataFrameSerialization = "legacy"
+
+[server]
+# Port where the app will run
+port = 8501
+
+# Address to listen on
+address = "0.0.0.0"
+
+# Whether to enable CORS
+enableCORS = true
+
+# Whether to enable XSRF protection
+enableXsrfProtection = true
+
+[browser]
+# Whether to gather usage stats
+gatherUsageStats = false
+
+# Primary color for UI elements
+primaryColor = "#1f77b4"
+
+# Background color for the main content area
+backgroundColor = "#ffffff"
+
+# Background color for the sidebar
+secondaryBackgroundColor = "#f0f2f6"
+
+# Color for text
+textColor = "#262730"
+
+[theme]
+# The preset Streamlit theme that your custom theme inherits from
+base = "light"
+
+# Primary accent color for interactive elements
+primaryColor = "#1f77b4"
+
+# Background color for the main content area
+backgroundColor = "#ffffff"
+
+# Background color for the sidebar and most interactive widgets
+secondaryBackgroundColor = "#f0f2f6"
+
+# Color used for almost all text
+textColor = "#262730"

@@ -7,6 +7,7 @@ WORKDIR /app
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     gcc \
+    curl \
     postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
@@ -18,6 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY app/ ./app/
+COPY assistant_tools/ ./assistant_tools/
+COPY streamlit/ ./streamlit/
 
 # Create non-root user for security
 RUN useradd -m -u 1000 apiuser && chown -R apiuser:apiuser /app

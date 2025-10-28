@@ -205,18 +205,8 @@ def get_inventory_status(db: Session = Depends(get_db)):
         models.Product.category,
         func.count(models.Product.product_id).label('product_count'),
         func.sum(models.Product.stock_quantity).label('total_stock'),
-        func.sum(
-            func.case(
-                (models.Product.stock_quantity <= models.Product.reorder_level, 1),
-                else_=0
-            )
-        ).label('low_stock_count'),
-        func.sum(
-            func.case(
-                (models.Product.stock_quantity == 0, 1),
-                else_=0
-            )
-        ).label('out_of_stock_count')
+        func.count().filter(models.Product.stock_quantity <= models.Product.reorder_level).label('low_stock_count'),
+        func.count().filter(models.Product.stock_quantity == 0).label('out_of_stock_count')
     ).filter(
         models.Product.discontinued == False
     ).group_by(
