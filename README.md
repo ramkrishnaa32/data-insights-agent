@@ -38,7 +38,7 @@ Edit `.env` if you want to change the default credentials. Default values are:
 - pgAdmin Email: `admin@admin.com`
 - pgAdmin Password: `admin123`
 
-### Step 3: Start the Database Services
+### Step 3: Start All Services (Database + API)
 
 ```bash
 docker compose up -d
@@ -46,10 +46,11 @@ docker compose up -d
 
 This command will:
 - Download PostgreSQL and pgAdmin images (first time only)
-- Create and start the containers
+- Build the FastAPI application image
+- Create and start all containers (PostgreSQL, pgAdmin, API)
 - Set up the database with the specified credentials
 
-Wait about 30 seconds for services to be fully ready.
+Wait about 30-60 seconds for all services to be fully ready.
 
 ### Step 4: Verify Services are Running
 
@@ -57,9 +58,10 @@ Wait about 30 seconds for services to be fully ready.
 docker compose ps
 ```
 
-You should see both services running:
+You should see all services running:
 - `sales_postgres_db` - Status: healthy
 - `sales_pgadmin` - Status: running
+- `sales_api` - Status: running
 
 ## 📊 Loading the Database Schema and Data
 
@@ -99,6 +101,36 @@ docker exec -i sales_postgres_db psql -U postgres -d salesdb < sql/07_insert_emp
 docker exec -i sales_postgres_db psql -U postgres -d salesdb < sql/08_insert_products.sql
 docker exec -i sales_postgres_db psql -U postgres -d salesdb < sql/09_insert_orders.sql
 docker exec -i sales_postgres_db psql -U postgres -d salesdb < sql/10_insert_order_items.sql
+```
+
+## 🚀 Accessing the FastAPI Application
+
+### API Documentation
+Once the services are running, you can access:
+- **Swagger UI (Interactive API Docs)**: http://localhost:8000/docs
+- **ReDoc (Alternative API Docs)**: http://localhost:8000/redoc
+- **API Base URL**: http://localhost:8000/api
+
+### Available API Endpoints
+- **Customers**: `/api/customers` - Full CRUD operations
+- **Products**: `/api/products` - Product management and inventory
+- **Orders**: `/api/orders` - Order processing with automatic stock management
+- **Employees**: `/api/employees` - Employee management with hierarchy
+- **Analytics**: `/api/analytics` - Sales reports and insights
+
+### Testing the API
+You can test the API using:
+1. **Swagger UI** - Interactive documentation with "Try it out" feature
+2. **curl** - Command line testing
+3. **Postman** - API testing tool
+
+Example API call:
+```bash
+# Get all customers
+curl http://localhost:8000/api/customers
+
+# Get sales summary
+curl http://localhost:8000/api/analytics/sales-summary
 ```
 
 ## 🖥️ Accessing pgAdmin (Database GUI)
@@ -172,6 +204,7 @@ docker compose down -v
 ```bash
 docker compose logs -f postgres
 docker compose logs -f pgadmin
+docker compose logs -f api
 ```
 
 ### Access PostgreSQL CLI
@@ -190,12 +223,20 @@ docker exec sales_postgres_db psql -U postgres -d salesdb -c "\dt"
 
 **Solution**: Try using `host.docker.internal` instead of `sales_postgres_db` as the hostname.
 
-### Issue: Port 5432 or 5050 already in use
+### Issue: API cannot connect to database
+
+**Solution**: 
+- If running API inside Docker, use `postgres` as the host
+- If running API locally, use `localhost` as the host
+- Check that PostgreSQL container is healthy: `docker compose ps`
+
+### Issue: Port 5432, 5050, or 8000 already in use
 
 **Solution**: Either stop the conflicting service or change the port in `.env` file:
 ```bash
 POSTGRES_PORT=5433
 PGADMIN_PORT=5051
+API_PORT=8001
 ```
 
 ### Issue: Permission denied errors
